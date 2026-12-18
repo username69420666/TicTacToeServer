@@ -3,9 +3,15 @@ using UnityEngine.Assertions;
 using Unity.Collections;
 using Unity.Networking.Transport;
 using System.Text;
+using System;
+using System.IO;
+using System.Collections;
+using System.Collections.Generic;
 
 public class NetworkServer : MonoBehaviour
 {
+    [SerializeField] NetworkHandler networkHandler;
+
     public NetworkDriver networkDriver;
     private NativeList<NetworkConnection> networkConnections;
 
@@ -16,8 +22,18 @@ public class NetworkServer : MonoBehaviour
 
     const int MaxNumberOfClientConnections = 1000;
 
+    public Dictionary<string, NetworkConnection> idToConnectionLookup;
+    public Dictionary<NetworkConnection, string> connectionToIDLookup;
+
+    public Dictionary<string, List<NetworkConnection>> roomLookup;
+
     void Start()
     {
+        idToConnectionLookup = new Dictionary<string, NetworkConnection>();
+        connectionToIDLookup = new Dictionary<NetworkConnection, string>();
+
+        roomLookup = new Dictionary<string, List<NetworkConnection>>();
+
         networkDriver = NetworkDriver.Create();
         reliableAndInOrderPipeline = networkDriver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
         nonReliableNotInOrderedPipeline = networkDriver.CreatePipeline(typeof(FragmentationPipelineStage));
@@ -103,7 +119,7 @@ public class NetworkServer : MonoBehaviour
                         streamReader.ReadBytes(buffer);
                         byte[] byteBuffer = buffer.ToArray();
                         string msg = Encoding.Unicode.GetString(byteBuffer);
-                        ProcessReceivedMsg(msg);
+                        ProcessReceivedMsg(networkConnections[i], msg);
                         buffer.Dispose();
                         break;
                     case NetworkEvent.Type.Disconnect:
@@ -136,9 +152,16 @@ public class NetworkServer : MonoBehaviour
         return true;
     }
 
-    private void ProcessReceivedMsg(string msg)
+    private void ProcessReceivedMsg(NetworkConnection networkConnection, string msg)
     {
-        Debug.Log("Msg received = " + msg);
+        networkHandler.Handle(networkConnection, msg);
+        // No reference to sender by default, crying.
+        //for (int i = 0; i < networkConnections.Length; i++)
+        //{
+        //    if (networkConnections[i] != networkConnection)
+        //        SendMessageToClient(msg, networkConnections[i]);
+        //}
+        //Debug.Log("Msg received = " + msg);
     }
 
     public void SendMessageToClient(string msg, NetworkConnection networkConnection)
@@ -155,4 +178,22 @@ public class NetworkServer : MonoBehaviour
         buffer.Dispose();
     }
 
+    public void Login(string userName, string passWord, NetworkConnection networkConnection)
+    {
+        string line;
+        using (StreamReader reader = new StreamReader("accountList.txt"))
+        {
+            while ((line = reader.ReadLine()) != null)
+            {
+                string[] variables = line.Split(',');
+                //variables[0];
+            }
+        }
+        // Go through list of accounts
+        // check if username exists
+        // if username exists; check password
+        // if password correct, continue
+        idToConnectionLookup.Add(userName, networkConnection);
+        connectionToIDLookup.Add(networkConnection, userName);
+    }
 }
