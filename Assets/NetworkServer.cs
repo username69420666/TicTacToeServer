@@ -125,6 +125,10 @@ public class NetworkServer : MonoBehaviour
                     case NetworkEvent.Type.Disconnect:
                         Debug.Log("Client has disconnected from server");
                         networkConnections[i] = default(NetworkConnection);
+
+                        idToConnectionLookup.Remove(connectionToIDLookup[networkConnections[i]]);
+                        connectionToIDLookup.Remove(networkConnections[i]);
+
                         break;
                 }
             }

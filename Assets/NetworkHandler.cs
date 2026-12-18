@@ -1,5 +1,9 @@
 using UnityEngine;
 using Unity.Networking.Transport;
+using System;
+using System.IO;
+using System.Collections;
+using System.Collections.Generic;
 
 public class NetworkHandler : MonoBehaviour
 {
@@ -24,11 +28,18 @@ public class NetworkHandler : MonoBehaviour
             case "JoinRoom":
                 string roomCode = msgArray[1];
 
+                if (!networkServer.roomLookup.ContainsKey(roomCode))
+                    networkServer.roomLookup.Add(roomCode, new List<NetworkConnection>());
                 networkServer.roomLookup[roomCode].Add(networkConnection);
 
                 if (networkServer.roomLookup[roomCode].Count >= 2)
                     for (int i = 0; i < networkServer.roomLookup[roomCode].Count; i++)
                         networkServer.SendMessageToClient($"StartGame", networkServer.roomLookup[roomCode][i]);
+                break;
+            case "LeaveRoom":
+                string oldRoomCode = msgArray[1];
+
+                networkServer.roomLookup[oldRoomCode].Remove(networkConnection);
                 break;
             
             case "PlaySquare":
