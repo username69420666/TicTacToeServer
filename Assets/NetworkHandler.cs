@@ -33,8 +33,11 @@ public class NetworkHandler : MonoBehaviour
                 networkServer.roomLookup[roomCode].Add(networkConnection);
 
                 if (networkServer.roomLookup[roomCode].Count >= 2)
+                {
                     for (int i = 0; i < networkServer.roomLookup[roomCode].Count; i++)
                         networkServer.SendMessageToClient($"StartGame", networkServer.roomLookup[roomCode][i]);
+                    networkServer.SendMessageToClient($"YourTurn", networkServer.roomLookup[roomCode][0]);
+                }
                 break;
             case "LeaveRoom":
                 string oldRoomCode = msgArray[1];
@@ -48,7 +51,16 @@ public class NetworkHandler : MonoBehaviour
 
                 for (int i = 0; i < networkServer.roomLookup[playedRoomName].Count; i++)
                 {
-                    networkServer.SendMessageToClient($"ChangeSquare,{squareChanged}", networkServer.roomLookup[playedRoomName][i]);
+                    if (networkConnection == networkServer.roomLookup[playedRoomName][0])
+                    {
+                        networkServer.SendMessageToClient($"YourTurn", networkServer.roomLookup[playedRoomName][1]);
+                        networkServer.SendMessageToClient($"ChangeSquare,{squareChanged},X", networkServer.roomLookup[playedRoomName][i]);
+                    }
+                    else if (networkConnection == networkServer.roomLookup[playedRoomName][1])
+                    {
+                        networkServer.SendMessageToClient($"YourTurn", networkServer.roomLookup[playedRoomName][0]);
+                        networkServer.SendMessageToClient($"ChangeSquare,{squareChanged},O", networkServer.roomLookup[playedRoomName][i]);
+                    }
                 }
 
                 networkServer.roomLookup[msgArray[1]].Add(networkConnection);

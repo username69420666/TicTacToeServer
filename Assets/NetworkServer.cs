@@ -124,11 +124,11 @@ public class NetworkServer : MonoBehaviour
                         break;
                     case NetworkEvent.Type.Disconnect:
                         Debug.Log("Client has disconnected from server");
-                        networkConnections[i] = default(NetworkConnection);
 
                         idToConnectionLookup.Remove(connectionToIDLookup[networkConnections[i]]);
                         connectionToIDLookup.Remove(networkConnections[i]);
 
+                        networkConnections[i] = default(NetworkConnection);
                         break;
                 }
             }
@@ -219,10 +219,15 @@ public class NetworkServer : MonoBehaviour
                     if (userName == variables[0])
                         if (passWord == variables[1])
                         {
-                            idToConnectionLookup.Add(userName, networkConnection);
-                            connectionToIDLookup.Add(networkConnection, userName);
-                            SendMessageToClient("LoginSuccess", networkConnection);
-                            return true;
+                            if (!idToConnectionLookup.ContainsKey(userName))
+                            {
+                                idToConnectionLookup.Add(userName, networkConnection);
+                                connectionToIDLookup.Add(networkConnection, userName);
+                                SendMessageToClient("LoginSuccess", networkConnection);
+                                return true;
+                            }
+                            SendMessageToClient("LoginFailure", networkConnection);
+                            return false;
                         }
                         else
                         {
