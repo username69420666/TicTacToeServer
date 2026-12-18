@@ -178,22 +178,60 @@ public class NetworkServer : MonoBehaviour
         buffer.Dispose();
     }
 
-    public void Login(string userName, string passWord, NetworkConnection networkConnection)
+
+    public bool CreateAccount(string userName, string passWord, NetworkConnection networkConnection)
     {
         string line;
-        using (StreamReader reader = new StreamReader("accountList.txt"))
-        {
-            while ((line = reader.ReadLine()) != null)
+        if (File.Exists("accountList.txt"))
+            using (StreamReader reader = new StreamReader("accountList.txt"))
             {
-                string[] variables = line.Split(',');
-                //variables[0];
+                while ((line = reader.ReadLine()) != null)
+                {
+                    string[] variables = line.Split(',');
+                    if (variables[0] == userName)
+                    {
+                        SendMessageToClient("CreateAccountFailure", networkConnection);
+                        return false;
+                    }
+                }
             }
+        using (StreamWriter writer = new StreamWriter("accountList.txt", true))
+        {
+            writer.WriteLine($"{userName},{passWord}");
         }
+        SendMessageToClient("CreateAccountSuccess", networkConnection);
+        return true;
+    }
+
+    public bool Login(string userName, string passWord, NetworkConnection networkConnection)
+    {
+        string line;
+        if (File.Exists("accountList.txt"))
+            using (StreamReader reader = new StreamReader("accountList.txt"))
+            {
+                while ((line = reader.ReadLine()) != null)
+                {
+                    string[] variables = line.Split(',');
+                    if (userName == variables[0])
+                        if (passWord == variables[1])
+                        {
+                            idToConnectionLookup.Add(userName, networkConnection);
+                            connectionToIDLookup.Add(networkConnection, userName);
+                            SendMessageToClient("LoginSuccess", networkConnection);
+                            return true;
+                        }
+                        else
+                        {
+                            SendMessageToClient("LoginFailure", networkConnection);
+                            return false;
+                        }
+                }
+            }
+        SendMessageToClient("LoginFailure", networkConnection);
+        return false;
         // Go through list of accounts
         // check if username exists
         // if username exists; check password
         // if password correct, continue
-        idToConnectionLookup.Add(userName, networkConnection);
-        connectionToIDLookup.Add(networkConnection, userName);
     }
 }

@@ -13,18 +13,22 @@ public class NetworkHandler : MonoBehaviour
             case "CreateAccount":
                 string newUserName = msgArray[1];
                 string newPassWord = msgArray[2];
-                //networkServer.CreateAccount(userName, passWord);
+                networkServer.CreateAccount(newUserName, newPassWord, networkConnection);
                 break;
             case "Login":
                 string loginUserName = msgArray[1];
                 string loginPassWord = msgArray[2];
-                Debug.Log(loginUserName);
-                Debug.Log(loginPassWord);
-                //networkServer.Login(userName, passWord, networkConnection);
+                networkServer.Login(loginUserName, loginPassWord, networkConnection);
                 break;
             
             case "JoinRoom":
-                networkServer.roomLookup[msgArray[1]].Add(networkConnection);
+                string roomCode = msgArray[1];
+
+                networkServer.roomLookup[roomCode].Add(networkConnection);
+
+                if (networkServer.roomLookup[roomCode].Count >= 2)
+                    for (int i = 0; i < networkServer.roomLookup[roomCode].Count; i++)
+                        networkServer.SendMessageToClient($"StartGame", networkServer.roomLookup[roomCode][i]);
                 break;
             
             case "PlaySquare":
