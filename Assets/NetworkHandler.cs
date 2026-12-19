@@ -32,18 +32,29 @@ public class NetworkHandler : MonoBehaviour
                     networkServer.roomLookup.Add(roomCode, new List<NetworkConnection>());
                 networkServer.roomLookup[roomCode].Add(networkConnection);
 
-                if (networkServer.roomLookup[roomCode].Count >= 2)
+                if (networkServer.roomLookup[roomCode].Count == 2)
                 {
                     for (int i = 0; i < networkServer.roomLookup[roomCode].Count; i++)
                         networkServer.SendMessageToClient($"StartGame", networkServer.roomLookup[roomCode][i]);
                     networkServer.SendMessageToClient($"YourTurn", networkServer.roomLookup[roomCode][0]);
                 }
+                else if (networkServer.roomLookup[roomCode].Count > 2)
+                {
+                    networkServer.SendMessageToClient($"StartGame", networkConnection);
+                    networkServer.SendMessageToClient($"Spectate", networkConnection);
+
+                    networkServer.SendMessageToClient($"SyncRequest", networkServer.roomLookup[roomCode][0]);
+                }
                 break;
             case "LeaveRoom":
                 string oldRoomCode = msgArray[1];
 
+                if (networkServer.roomLookup[oldRoomCode][0] == networkConnection || networkServer.roomLookup[oldRoomCode][1] == networkConnection)
+                    for (int i = 0; i < networkServer.roomLookup[oldRoomCode].Count; i++)
+                        networkServer.SendMessageToClient($"LobbyLeft", networkServer.roomLookup[oldRoomCode][i]);
+
                 networkServer.roomLookup[oldRoomCode].Remove(networkConnection);
-                //if (networkServer.roomLookup[oldRoomCode][0] == networkConnection)
+                
                 //Debug.Log("Still broke");
                 break;
             
@@ -64,6 +75,10 @@ public class NetworkHandler : MonoBehaviour
                         networkServer.SendMessageToClient($"ChangeSquare,{squareChanged},O", networkServer.roomLookup[playedRoomName][i]);
                     }
                 }
+                break;
+            case "SentSyncState":
+                for (int i = 0; i < networkServer.roomLookup[msgArray[1]].Count; i++)
+                    networkServer.SendMessageToClient($"Sync,{msgArray[2]},{msgArray[3]},{msgArray[4]},{msgArray[5]},{msgArray[6]},{msgArray[7]},{msgArray[8]},{msgArray[9]}, {msgArray[10]}", networkServer.roomLookup[msgArray[1]][i]);
                 break;
             case "SendMessage":
                 string userName = networkServer.connectionToIDLookup[networkConnection];
