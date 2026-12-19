@@ -43,6 +43,8 @@ public class NetworkHandler : MonoBehaviour
                 string oldRoomCode = msgArray[1];
 
                 networkServer.roomLookup[oldRoomCode].Remove(networkConnection);
+                //if (networkServer.roomLookup[oldRoomCode][0] == networkConnection)
+                //Debug.Log("Still broke");
                 break;
             
             case "PlaySquare":
@@ -62,8 +64,6 @@ public class NetworkHandler : MonoBehaviour
                         networkServer.SendMessageToClient($"ChangeSquare,{squareChanged},O", networkServer.roomLookup[playedRoomName][i]);
                     }
                 }
-
-                networkServer.roomLookup[msgArray[1]].Add(networkConnection);
                 break;
             case "SendMessage":
                 string userName = networkServer.connectionToIDLookup[networkConnection];
