@@ -17,11 +17,13 @@ public class NetworkHandler : MonoBehaviour
             case "CreateAccount":
                 string newUserName = msgArray[1];
                 string newPassWord = msgArray[2];
+
                 networkServer.CreateAccount(newUserName, newPassWord, networkConnection);
                 break;
             case "Login":
                 string loginUserName = msgArray[1];
                 string loginPassWord = msgArray[2];
+
                 networkServer.Login(loginUserName, loginPassWord, networkConnection);
                 break;
             
@@ -52,12 +54,9 @@ public class NetworkHandler : MonoBehaviour
                 if (networkServer.roomLookup[oldRoomCode][0] == networkConnection || networkServer.roomLookup[oldRoomCode][1] == networkConnection)
                     for (int i = 0; i < networkServer.roomLookup[oldRoomCode].Count; i++)
                         networkServer.SendMessageToClient($"LobbyLeft", networkServer.roomLookup[oldRoomCode][i]);
-
                 networkServer.roomLookup[oldRoomCode].Remove(networkConnection);
-                
-                //Debug.Log("Still broke");
                 break;
-            
+
             case "PlaySquare":
                 string playedRoomName = msgArray[1];
                 string squareChanged = msgArray[2];
@@ -85,10 +84,12 @@ public class NetworkHandler : MonoBehaviour
                 string sentRoomName = msgArray[1];
                 string messageText = msgArray[2];
 
-                for (int i = 0; i < networkServer.roomLookup[sentRoomName].Count; i++)
-                {
-                    networkServer.SendMessageToClient($"DisplayMesage,{userName}: {messageText}", networkServer.roomLookup[sentRoomName][i]);
-                }
+                if (networkConnection == networkServer.roomLookup[sentRoomName][0])
+                    for (int i = 0; i < networkServer.roomLookup[sentRoomName].Count; i++)
+                        networkServer.SendMessageToClient($"DisplayP1Mesage,{userName}: {messageText}", networkServer.roomLookup[sentRoomName][i]);
+                else if (networkConnection == networkServer.roomLookup[sentRoomName][1])
+                    for (int i = 0; i < networkServer.roomLookup[sentRoomName].Count; i++)
+                        networkServer.SendMessageToClient($"DisplayP2Mesage,{userName}: {messageText}", networkServer.roomLookup[sentRoomName][i]);
                 break;
         }
     }
